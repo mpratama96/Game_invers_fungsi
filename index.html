@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ekspedisi Pulau Invers - Matematika SMA</title>
+    
+    <!-- KaTeX untuk Render Matematika yang Sangat Rapi (Online Mode) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <!-- Pastikan rendering dipanggil hanya setelah seluruh halaman (termasuk body) selesai dimuat -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            if (typeof renderMathInElement !== 'undefined') {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false}
+                    ],
+                    throwOnError: false
+                });
+            }
+        });
+    </script>
+
+    <style>
+        /* CSS Utama Modern & Dark Mode */
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --warning: #ffb703;
+            --dark: #12121e;
+            --card-bg: #1e1e2f;
+            --accent: #7209b7;
+            --light: #edf2f4;
+            --gray: #8d99ae;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--dark);
+            color: var(--light);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        #app {
+            width: 100%;
+            max-width: 650px;
+            background: #181826;
+            min-height: 100vh;
+            position: relative;
+            box-shadow: 0 0 30px rgba(0,0,0,0.7);
+            display: flex;
+            flex-direction: column;
+            border-left: 1px solid #2a2a40;
+            border-right: 1px solid #2a2a40;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            padding: 24px;
+            flex-grow: 1;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Typography */
+        h1, h2, h3 { text-align: center; margin-bottom: 20px; font-weight: 700; }
+        h1 { font-size: 28px; background: linear-gradient(45deg, #4cc9f0, #4361ee); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        h2 { font-size: 22px; color: var(--light); }
+        p { line-height: 1.6; color: #d1d1e0; }
+        .text-center { text-align: center; }
+        .mb-4 { margin-bottom: 20px; }
+        .mt-4 { margin-top: 20px; }
+        .text-success { color: var(--success) !important; }
+        .text-warning { color: var(--warning) !important; }
+        .text-danger { color: var(--danger) !important; }
+
+        /* Buttons */
+        .btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            font-size: 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 600;
+            width: 100%;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 10px rgba(67, 97, 238, 0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(67, 97, 238, 0.5);
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn:disabled {
+            background: #2d2d3f;
+            color: #5d5d75;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+            border: 1px solid #3c3c54;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #06d6a0, #1b9aaa);
+            box-shadow: 0 4px 10px rgba(6, 214, 160, 0.3);
+        }
+        .btn-success:hover {
+            box-shadow: 0 6px 15px rgba(6, 214, 160, 0.5);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f72585, #b5179e);
+            box-shadow: 0 4px 10px rgba(247, 37, 133, 0.3);
+        }
+        .btn-danger:hover {
+            box-shadow: 0 6px 15px rgba(247, 37, 133, 0.5);
+        }
+        
+        /* Start Screen */
+        .header-logo {
+            font-size: 64px;
+            text-align: center;
+            margin: 25px 0;
+            filter: drop-shadow(0 0 15px rgba(67, 97, 238, 0.6));
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Map Screen */
+        .map-container {
+            position: relative;
+            flex-grow: 1;
+            background: radial-gradient(circle, #25273c 0%, #151624 100%);
+            border-radius: 16px;
+            margin: 20px 0;
+            overflow: hidden;
+            border: 2px solid #2a2a44;
+            min-height: 380px;
+        }
+
+        .level-node {
+            position: absolute;
+            width: 85px;
+            height: 85px;
+            border-radius: 50%;
+            background: #2b2d42;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            cursor: pointer;
+            border: 4px solid #1f202e;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 10;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.4);
+        }
+
+        .level-node span {
+            font-size: 11px;
+            margin-top: 5px;
+            text-align: center;
+            line-height: 1.1;
+            font-weight: 600;
+        }
+        
+        .level-node div {
+            font-size: 24px;
+        }
+
+        .level-node.locked {
+            filter: grayscale(100%);
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .level-node.unlocked {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-color: var(--success);
+            box-shadow: 0 0 20px rgba(67, 97, 238, 0.6);
+        }
+        
+        .level-node.completed {
+            background: linear-gradient(135deg, #06d6a0, #118ab2);
+            border-color: white;
+            color: var(--dark);
+        }
+        
+        .level-node.unlocked:hover {
+            transform: scale(1.15);
+        }
+
+        /* Path Lines */
+        .path-line {
+            position: absolute;
+            background: #3c3c54;
+            z-index: 1;
+            transform-origin: 0 50%;
+            height: 6px;
+            border-radius: 3px;
+        }
+        .path-line.active {
+            background: linear-gradient(90deg, var(--success), var(--primary));
+            box-shadow: 0 0 12px var(--success);
+        }
+
+        /* Posisi Level di Peta */
+        #node-1 { bottom: 12%; left: 15%; }
+        #node-2 { bottom: 48%; right: 15%; }
+        #node-3 { top: 12%; left: 35%; }
+
+        /* Quiz Card & Elements */
+        .quiz-card {
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: 14px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+            margin-bottom: 20px;
+            border: 1px solid #2d2d44;
+            border-left: 5px solid var(--primary);
+        }
+        
+        .question-badge {
+            display: inline-block;
+            background: rgba(67, 97, 238, 0.15);
+            color: var(--success);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 12px;
+            border: 1px solid rgba(67, 97, 238, 0.3);
+        }
+
+        .question-text {
+            font-size: 17px;
+            line-height: 1.6;
+            margin-bottom: 22px;
+            color: #f1f1f9;
+        }
+        
+        /* Options Container */
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .option-item {
+            background: #252538;
+            border: 2px solid #2d2d44;
+            padding: 14px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+        }
+
+        .option-item:hover {
+            background: #2c2c42;
+            border-color: #4361ee;
+        }
+
+        .option-item.selected {
+            background: rgba(67, 97, 238, 0.15);
+            border-color: var(--primary);
+        }
+
+        /* Custom Checkbox/Radio styling for options */
+        .selector-indicator {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid var(--gray);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .option-item.selected .selector-indicator {
+            border-color: var(--success);
+            background: var(--success);
+        }
+
+        .option-item.selected .selector-indicator::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--dark);
+            border-radius: 50%;
+            display: block;
+        }
+
+        /* Checkbox-style for multiple answers */
+        .option-item.multiple-select .selector-indicator {
+            border-radius: 4px;
+        }
+        .option-item.multiple-select.selected .selector-indicator::after {
+            content: '✓';
+            color: var(--dark);
+            font-size: 12px;
+            font-weight: bold;
+            background: transparent;
+            border-radius: 0;
+        }
+
+        .option-text-val {
+            font-size: 15px;
+            line-height: 1.4;
+            color: #e2e2e9;
+        }
+
+        /* Fallback styling for offline math */
+        .math-fallback {
+            font-family: 'Times New Roman', Times, serif;
+            font-style: italic;
+            font-weight: 600;
+            color: var(--warning);
+            padding: 0 2px;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1e1e2f;
+            padding: 12px 18px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #2d2d44;
+        }
+
+        .status-bar div {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--gray);
+        }
+        .status-bar strong {
+            color: var(--light);
+        }
+
+        /* Floating Audio Control */
+        .audio-ctrl-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(30, 30, 47, 0.85);
+            border: 1.5px solid var(--primary);
+            color: var(--light);
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            z-index: 99;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: all 0.2s ease;
+        }
+        .audio-ctrl-btn:hover {
+            transform: scale(1.08);
+            background: var(--primary);
+            border-color: var(--success);
+        }
+
+        /* Feedback Modal */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.85);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 100;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: all; }
+        .modal-content {
+            background: #1e1e2f; color: var(--light);
+            padding: 26px; border-radius: 16px;
+            text-align: center; max-width: 480px; width: 90%;
+            transform: scale(0.8); transition: transform 0.3s;
+            border: 2px solid #2c2c42;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+        }
+        .modal-overlay.active .modal-content { transform: scale(1); }
+        .modal-icon { font-size: 55px; margin-bottom: 15px; }
+        .modal-title { font-size: 22px; font-weight: bold; margin-bottom: 12px; }
+        .modal-desc { margin-bottom: 24px; line-height: 1.6; text-align: justify; font-size: 14px; color: #d1d1e0; background: #151522; padding: 15px; border-radius: 8px; border: 1px solid #2a2a3f; max-height: 220px; overflow-y: auto;}
+
+        .victory-icon {
+            font-size: 90px;
+            margin: 25px 0;
+            filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.5));
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    
+    <!-- Tombol Kontrol Suara Global -->
+    <button id="toggle-audio" class="audio-ctrl-btn" onclick="toggleMuteState()">🔊</button>
+
+    <!-- LAYAR AWAL -->
+    <div id="start-screen" class="screen active">
+        <div class="header-logo">🗺️🧭</div>
+        <h1>Ekspedisi Pulau Invers</h1>
+        <div class="quiz-card mb-4">
+            <h3 class="text-success" style="margin-bottom:12px;">Selamat Datang, Penjelajah!</h3>
+            <p style="text-align: justify; margin-bottom: 14px; font-size:15px;">Kamu akan mengeksplorasi Pulau Invers, sebuah pulau matematika misterius yang penuh rintangan matematika terbalik.</p>
+            <p style="text-align: justify; margin-bottom: 10px; font-size:14px; font-weight: 600; color: var(--gray);">Tujuan Pembelajaran:</p>
+            <ul style="margin-left: 20px; margin-bottom: 16px; font-size: 13.5px; line-height: 1.6; color: #bcbcce;">
+                <li>Memahami konsep fungsi kebalikan (invers).</li>
+                <li>Menganalisis syarat fungsi yang memiliki invers.</li>
+                <li>Menentukan rumus invers dari fungsi linier, rasional, dan irrasional.</li>
+                <li>Memecahkan aplikasi fungsi invers di kehidupan nyata.</li>
+            </ul>
+            <p class="text-center text-warning" style="font-weight: bold; font-size:14px;">⚠️ PERINGATAN TANTANGAN:<br>Jika kamu salah menjawab satu soal saja, petualanganmu di zona tersebut akan GAGAL dan kamu harus mengulang zona berjalan dari awal (dengan rute soal yang baru)!</p>
+        </div>
+        <button class="btn btn-success" onclick="startGame()">Mulai Petualangan</button>
+    </div>
+
+    <!-- LAYAR PETA -->
+    <div id="map-screen" class="screen">
+        <h2>Peta Pulau Invers</h2>
+        <p class="text-center" style="font-size:14px; color: var(--gray);">Ketuk zona aktif untuk memulai tantangan!</p>
+        
+        <div class="map-container" id="map-container">
+            <!-- Garis Penghubung antar zona -->
+            <div id="line-1-2" class="path-line"></div>
+            <div id="line-2-3" class="path-line"></div>
+
+            <!-- Node Zona -->
+            <div id="node-1" class="level-node unlocked" onclick="enterZone(1)">
+                <div>🏖️</div>
+                <span>Pantai Konsep</span>
+            </div>
+            
+            <div id="node-2" class="level-node locked" onclick="enterZone(2)">
+                <div>🌲</div>
+                <span>Hutan Invers</span>
+            </div>
+            
+            <div id="node-3" class="level-node locked" onclick="enterZone(3)">
+                <div>⛰️</div>
+                <span>Puncak Aplikasi</span>
+            </div>
+        </div>
+        <button class="btn" style="background: #222233; border: 1px solid #2d2d44; box-shadow: none;" onclick="showScreen('start-screen')">Kembali ke Menu</button>
+    </div>
+
+    <!-- LAYAR KUIS -->
+    <div id="quiz-screen" class="screen">
+        <div class="status-bar">
+            <div id="quiz-zone-title">Zona: -</div>
+            <div id="quiz-progress">Soal: 1/10</div>
+        </div>
+        
+        <div class="quiz-card">
+            <div id="question-badge" class="question-badge">Tipe Soal: Pilihan Ganda</div>
+            <div id="question-text" class="question-text">Memuat pertanyaan...</div>
+            <div id="options-container" class="options-list">
+                <!-- Opsi Jawaban Render via JS -->
+            </div>
+        </div>
+        
+        <div style="display: flex; gap: 12px; margin-top: auto;">
+            <button class="btn" style="background: #252538; box-shadow: none; flex: 1;" onclick="confirmExit()">Menyerah</button>
+            <button id="submit-answer-btn" class="btn btn-success" style="flex: 2;" onclick="submitAnswer()" disabled>Kirim Jawaban</button>
+        </div>
+    </div>
+
+    <!-- LAYAR SELESAI ZONA -->
+    <div id="zone-complete-screen" class="screen">
+        <h2 class="text-success" style="font-size: 26px; margin-top: 15px;">🎉 Zona Selesai! 🎉</h2>
+        <div class="header-logo">🔓</div>
+        <div class="quiz-card text-center mb-4">
+            <h3 id="complete-zone-title" class="text-warning">Zona Berhasil Dilewati</h3>
+            <p id="complete-zone-desc" style="font-size: 15px; margin-top: 10px; line-height: 1.6; text-align: justify;">Hebat! Kamu telah menunjukkan pemahaman yang matang pada tantangan zona ini.</p>
+            <p style="font-size: 14px; color: var(--gray); margin-top: 15px; border-top: 1px solid #2a2a40; padding-top: 10px;">Gerbang menuju petualangan berikutnya telah terbuka!</p>
+        </div>
+        <button class="btn btn-success" onclick="returnToMapAfterWin()">Melanjutkan Ekspedisi</button>
+    </div>
+
+    <!-- LAYAR KEMENANGAN AKHIR -->
+    <div id="victory-screen" class="screen">
+        <h1 style="color: gold; font-size: 32px; text-shadow: 0 0 15px rgba(255,215,0,0.4);">🏆 MASTER INVERS 🏆</h1>
+        <div class="text-center victory-icon">👑</div>
+        <div class="quiz-card text-center mb-4">
+            <h3 class="text-success">Selamat, Ekspedisi Selesai!</h3>
+            <p style="text-align: justify; font-size: 14.5px; margin-top: 10px; line-height: 1.6;"><strong>Sempurna!</strong> Kamu telah menuntaskan seluruh tantangan dari Pantai Konsep, menembus rintangan aljabar di Hutan Invers, dan menaklukkan hitungan di Puncak Aplikasi tanpa kesalahan!</p>
+            <p style="text-align: justify; font-size: 14.5px; margin-top: 10px; line-height: 1.6; color: var(--success);">Kamu berhasil membuktikan bahwa matematika bukan sekadar angka di atas kertas, melainkan alat bantu yang sangat kuat untuk memecahkan masalah nyata dalam kehidupan.</p>
+            <p class="mt-4" style="font-size: 13px; color: var(--gray); border-top: 1px solid #2a2a40; padding-top: 12px;">Kemampuan invers fungsi kamu sekarang sudah berada di tingkat tertinggi. Siap menghadapi ujian atau materi lanjutan!</p>
+        </div>
+        <button class="btn btn-success" onclick="resetGame()">Mainkan Kembali</button>
+    </div>
+
+</div>
+
+<!-- Modal Dialog Feedback Jawaban -->
+<div id="feedback-modal" class="modal-overlay">
+    <div class="modal-content">
+        <div id="modal-icon" class="modal-icon">✅</div>
+        <div id="modal-title" class="modal-title">Benar!</div>
+        <div id="modal-desc" class="modal-desc">Penjelasan akan muncul di sini.</div>
+        <button id="modal-btn" class="btn btn-success" onclick="closeModalAndNext()">Lanjut</button>
+    </div>
+</div>
+
+<script>
+    // --- DATABASE BANK SOAL (ZONA 1, 2, 3) ---
+    // Diperbarui dengan format penulisan LaTeX menggunakan penanda $...$ (inline) dan $$...$$ (block)
+    const questionBank = {
+        1: [ // ZONA 1: PANTAI KONSEP - 20 SOAL (Tampil 10 acak)
+            {
+                type: "single",
+                q: "Jika fungsi $f$ memetakan himpunan $A$ ke himpunan $B$, maka fungsi invers $f^{-1}$ akan memetakan...",
+                options: ["Himpunan $B$ ke $A$", "Himpunan $A$ ke $A$", "Himpunan $B$ ke $B$", "Himpunan $A$ ke bilangan real", "Himpunan kosong"],
+                answer: 0,
+                explanation: "Secara definisi konsep kebalikan, jika fungsi asal $f: A \\rightarrow B$, maka fungsi inversnya membalikkan arah pemetaan tersebut menjadi $f^{-1}: B \\rightarrow A$.",
+                hint: "Coba tinjau kembali definisi kata 'invers' sebagai kebalikan arah pemetaan dalam suatu fungsi."
+            },
+            {
+                type: "boolean",
+                q: "Setiap fungsi matematika tanpa terkecuali pasti memiliki fungsi invers.",
+                options: ["Benar", "Salah"],
+                answer: 1,
+                explanation: "Salah. Tidak semua fungsi memiliki invers. Hanya fungsi yang memiliki sifat <strong>bijektif</strong> (korespondensi satu-satu) yang memiliki fungsi invers.",
+                hint: "Pelajari kembali syarat mutlak suatu fungsi agar dapat dibalik (invers) tanpa melanggar konsep dasar fungsi itu sendiri."
+            },
+            {
+                type: "multiple",
+                q: "Manakah <strong>tiga</strong> dari fungsi berikut yang jika domainnya dibatasi menjadi $x ≥ 0$ maka MENJADI memiliki fungsi invers?",
+                options: [
+                    "$f(x) = x^{2}$",
+                    "$f(x) = |x|$ (Fungsi mutlak)",
+                    "$f(x) = 2x^{2} + 3$",
+                    "$f(x) = \\sin(x)$ pada interval $[0, 2\\pi]$",
+                    "$f(x) = c$ (Konstan)"
+                ],
+                answer: [0, 1, 2],
+                explanation: "Untuk $x ≥ 0$, fungsi kuadrat $x^{2}$, $2x^{2}+3$, dan fungsi nilai mutlak $|x|$ bersifat monoton naik (satu-satu), sehingga memiliki invers.",
+                hint: "Pembatasan $x ≥ 0$ berarti kita hanya melihat bagian grafik sebelah kanan sumbu Y (bilangan positif). Cari fungsi yang grafiknya menjadi selalu naik tanpa bercabang nilai $y$-nya."
+            },
+            {
+                type: "single",
+                q: "Notasi penulisan fungsi invers yang benar dan umum disepakati adalah...",
+                options: [
+                    "$f^{-1}(x)$",
+                    "$f'(x)$",
+                    "$f^{T}(x)$",
+                    "$\\frac{1}{f(x)}$",
+                    "$f^{-}(x)$"
+                ],
+                answer: 0,
+                explanation: "Notasi fungsi invers menggunakan lambang pangkat negatif satu pada nama fungsinya, yaitu $f^{-1}(x)$. Ingat bahwa $f^{-1}(x) ≠ \\frac{1}{f(x)}$!",
+                hint: "Ingat kembali buku teks matematikamu. Lambang invers mirip seperti lambang pangkat negatif satu."
+            }
+        ],
+        2: [ // ZONA 2: HUTAN INVERS - 15 SOAL (Tampil 7 acak)
+            {
+                type: "single",
+                q: "Tentukan rumus invers dari fungsi linier $f(x) = 5x - 8$ !",
+                options: [
+                    "$f^{-1}(x) = \\frac{x + 8}{5}$",
+                    "$f^{-1}(x) = \\frac{x - 8}{5}$",
+                    "$f^{-1}(x) = 8x + 5$",
+                    "$f^{-1}(x) = \\frac{5x - 8}{x}$",
+                    "$f^{-1}(x) = 5x + 8$"
+                ],
+                answer: 0,
+                explanation: "Langkah penyelesaian: <br>1. Misalkan $y = 5x - 8$ <br>2. $y + 8 = 5x$ <br>3. $x = \\frac{y + 8}{5}$ <br>Maka inversnya adalah $f^{-1}(x) = \\frac{x + 8}{5}$.",
+                hint: "Gunakan langkah dasar: ubah $f(x)$ menjadi $y$, pindahkan konstanta $-8$ melewati tanda sama dengan, lalu bagilah dengan koefisien $x$."
+            },
+            {
+                type: "single",
+                q: "Diketahui fungsi rasional $f(x) = \\frac{3x + 4}{2x - 5}$, untuk $x ≠ \\frac{5}{2}$. Rumus invers $f^{-1}(x)$ adalah...",
+                options: [
+                    "$f^{-1}(x) = \\frac{5x + 4}{2x - 3}$, $x ≠ \\frac{3}{2}$",
+                    "$f^{-1}(x) = \\frac{5x - 4}{2x + 3}$, $x ≠ -\\frac{3}{2}$",
+                    "$f^{-1}(x) = \\frac{-5x + 4}{2x - 3}$, $x ≠ \\frac{3}{2}$",
+                    "$f^{-1}(x) = \\frac{3x - 5}{2x + 4}$, $x ≠ -2$",
+                    "$f^{-1}(x) = \\frac{5x + 3}{2x - 4}$, $x ≠ 2$"
+                ],
+                answer: 0,
+                explanation: "Menggunakan rumus cepat fungsi rasional $f(x) = \\frac{ax + b}{cx + d} \\rightarrow f^{-1}(x) = \\frac{-dx + b}{cx - a}$. <br>Dengan $a=3, b=4, c=2, d=-5$, maka didapat $f^{-1}(x) = \\frac{-(-5)x + 4}{2x - 3} = \\frac{5x + 4}{2x - 3}$.",
+                hint: "Gunakan rumus praktis invers pecahan: Tukar posisi koefisien $a$ (angka 3) dan konstanta $d$ (angka -5) kemudian kalikan keduanya dengan $-1$."
+            },
+            {
+                type: "boolean",
+                q: "Fungsi irrasional $f(x) = \\sqrt{x - 3}$ untuk $x ≥ 3$ memiliki rumus invers berupa fungsi kuadrat $f^{-1}(x) = x^{2} + 3$ dengan syarat domain inversnya $x ≥ 0$.",
+                options: ["Benar", "Salah"],
+                answer: 0,
+                explanation: "Benar. Langkahnya: <br>1. $y = \\sqrt{x - 3}$ <br>2. Kuadratkan kedua sisi: $y^{2} = x - 3$ <br>3. $x = y^{2} + 3$. Karena nilai akar kuadrat $y ≥ 0$, maka syarat domain inversnya adalah $x ≥ 0$.",
+                hint: "Tulis persamaannya: $y = \\sqrt{x-3}$. Bagaimana cara menghilangkan akar kuadrat? Ingat juga bahwa hasil nilai akar selalu bernilai positif atau nol ($y ≥ 0$)."
+            },
+            {
+                type: "single",
+                q: "Tentukan rumus invers dari fungsi $f(x) = x^{2} - 4x + 7$ untuk domain $x ≥ 2$!",
+                options: [
+                    "$f^{-1}(x) = 2 + \\sqrt{x - 3}$",
+                    "$f^{-1}(x) = 2 - \\sqrt{x - 3}$",
+                    "$f^{-1}(x) = -2 + \\sqrt{x - 7}$",
+                    "$f^{-1}(x) = x + 2$",
+                    "$f^{-1}(x) = 2 + \\sqrt{x + 3}$"
+                ],
+                answer: 0,
+                explanation: "Selesaikan dengan melengkapkan kuadrat sempurna: <br>$y = (x - 2)^{2} + 3$ <br>$y - 3 = (x - 2)^{2}$ <br>$\\sqrt{y - 3} = x - 2$ (pilih positif karena domain $x ≥ 2$) <br>$x = 2 + \\sqrt{y - 3}$. Maka $f^{-1}(x) = 2 + \\sqrt{x - 3}$.",
+                hint: "Ubah bentuk $x^2 - 4x + 7$ menjadi bentuk kuadrat sempurna terlebih dahulu, yaitu $(x-2)^2 + 3$. Lalu isolasi variabel $x$."
+            },
+            {
+                type: "multiple",
+                q: "Manakah <strong>tiga</strong> dari rumus fungsi invers berikut ini yang bernilai BENAR? (Pilih 3 jawaban)",
+                options: [
+                    "Jika $f(x) = 2x$, maka $f^{-1}(x) = \\frac{x}{2}$",
+                    "Jika $f(x) = x + 5$, maka $f^{-1}(x) = x - 5$",
+                    "Jika $f(x) = \\frac{1}{x}$, maka $f^{-1}(x) = \\frac{1}{x}$",
+                    "Jika $f(x) = 3x - 1$, maka $f^{-1}(x) = \\frac{x - 1}{3}$",
+                    "Jika $f(x) = x^{2}$, maka $f^{-1}(x) = 2x$"
+                ],
+                answer: [0, 1, 2],
+                explanation: "Invers dari $2x$ adalah $\\frac{x}{2}$; invers dari $x+5$ adalah $x-5$; dan invers dari $\\frac{1}{x}$ adalah dirinya sendiri $\\frac{1}{x}$. Sementara invers dari $3x-1$ seharusnya $\\frac{x+1}{3}$.",
+                hint: "Periksa kebalikan operasi matematika dasar. Kebalikan dari perkalian $2$ adalah pembagian $2$; kebalikan dari penambahan $5$ adalah pengurangan $5$."
+            },
+            {
+                type: "single",
+                q: "Jika fungsi $f(x) = \\frac{x - 3}{4}$, maka nilai dari inversnya untuk $x = 2$ atau $f^{-1}(2)$ adalah...",
+                options: ["$11$", "$5$", "$-5$", "$\\frac{1}{4}$", "$-\\frac{1}{4}$"],
+                answer: 0,
+                explanation: "Invers dari $f(x) = \\frac{x-3}{4}$ adalah $f^{-1}(x) = 4x + 3$. Masukkan nilai $x = 2$, didapat $f^{-1}(2) = 4(2) + 3 = 11$.",
+                hint: "Misalkan $y = \\frac{x-3}{4}$. Cari persamaan untuk $x$ (kalikan kedua ruas dengan $4$, lalu tambahkan $3$). Setelah itu ganti nilai variabel dengan angka $2$."
+            },
+            {
+                type: "boolean",
+                q: "Diketahui fungsi rasional $g(x) = \\frac{4}{x + 1}$. Rumus inversnya adalah $g^{-1}(x) = \\frac{4 - x}{x}$.",
+                options: ["Benar", "Salah"],
+                answer: 0,
+                explanation: "Benar. Misal $y = \\frac{4}{x+1} \\rightarrow y(x+1) = 4 \\rightarrow xy + y = 4 \\rightarrow xy = 4 - y \\rightarrow x = \\frac{4-y}{y}$. Maka $g^{-1}(x) = \\frac{4-x}{x}$.",
+                hint: "Misalkan $y = \\frac{4}{x+1}$. Kalikan kedua sisi dengan $(x+1)$ untuk menjabarkan persamaannya, lalu isolasi $x$ di satu sisi."
+            },
+            {
+                type: "single",
+                q: "Tentukan invers dari fungsi irrasional $f(x) = \\sqrt[3]{2x - 1}$ !",
+                options: [
+                    "$f^{-1}(x) = \\frac{x^{3} + 1}{2}$",
+                    "$f^{-1}(x) = \\frac{x^{3} - 1}{2}$",
+                    "$f^{-1}(x) = 2x^{3} + 1$",
+                    "$f^{-1}(x) = \\sqrt{x^{3} + 1}$",
+                    "$f^{-1}(x) = \\frac{x + 1}{2^{3}}$"
+                ],
+                answer: 0,
+                explanation: "Langkah: <br>1. $y = \\sqrt[3]{2x-1}$ <br>2. Pangkatkan tiga: $y^{3} = 2x - 1$ <br>3. $y^{3} + 1 = 2x \\rightarrow x = \\frac{y^{3} + 1}{2}$. Sehingga $f^{-1}(x) = \\frac{x^{3} + 1}{2}$.",
+                hint: "Untuk mengeliminasi akar pangkat tiga, kamu harus memangkatkan tiga kedua ruas persamaan ($y^3 = 2x - 1$)."
+            },
+            {
+                type: "single",
+                q: "Jika fungsi $h(x) = 2x + 7$, maka rumus dari $h^{-1}(x - 3)$ adalah...",
+                options: [
+                    "$f^{-1}(x) = \\frac{x - 10}{2}$",
+                    "$f^{-1}(x) = \\frac{x - 4}{2}$",
+                    "$f^{-1}(x) = \\frac{x + 4}{2}$",
+                    "$f^{-1}(x) = 2x + 1$",
+                    "$f^{-1}(x) = 2x - 13$"
+                ],
+                answer: 0,
+                explanation: "Pertama, cari invers $h^{-1}(x) = \\frac{x-7}{2}$. <br>Lalu substitusikan $(x-3)$ ke dalam rumus tersebut: $\\frac{(x-3)-7}{2} = \\frac{x-10}{2}$.",
+                hint: "Langkah awal: Cari dahulu fungsi invers $h^{-1}(x)$. Setelah didapat, gantilah variabel $x$ pada rumus invers tersebut dengan bentuk $(x-3)$."
+            },
+            {
+                type: "boolean",
+                q: "Fungsi linier $y = ax + b$ dengan $a ≠ 0$ akan selalu memiliki invers fungsi linier juga.",
+                options: ["Benar", "Salah"],
+                answer: 0,
+                explanation: "Benar. Invers dari fungsi linier $y = ax + b$ adalah fungsi linier $y = \\frac{x - b}{a}$.",
+                hint: "Coba bayangkan membalik operasi penjumlahan dan perkalian dari fungsi berpangkat satu (linier), apakah akan memunculkan pangkat kuadrat atau pecahan rasional?"
+            },
+            {
+                type: "single",
+                q: "Tentukan nilai konstanta $k$ agar fungsi rasional $f(x) = \\frac{2x + 5}{kx - 2}$ menjadi invers dari dirinya sendiri!",
+                options: ["$-2$", "$2$", "$0$", "$5$", "$-5$"],
+                answer: 0,
+                explanation: "Sesuai rumus cepat, syarat agar fungsi rasional menjadi invers dirinya sendiri adalah $a = -d$. Di sini $a = 2$ and $d = -2$ (sudah terpenuhi), serta koefisien penyebut harus sama letaknya. Berdasarkan rumus pertukaran, didapat $k = -2$.",
+                hint: "Ingat prinsip fungsi rasional $f(x) = \\frac{ax+b}{cx+d}$ yang inversnya adalah $f^{-1}(x) = \\frac{-dx+b}{cx-a}$. Agar rumusnya sama persis, bagaimanakah nilai koefisiennya?"
+            },
+            {
+                type: "single",
+                q: "Diberikan $f(x) = \\frac{x}{x + 2}$ untuk $x ≠ -2$. Berapakah nilai dari $f^{-1}(-1)$?",
+                options: ["$-1$", "$1$", "$-\\frac{1}{3}$", "$\\frac{1}{2}$", "$-2$"],
+                answer: 0,
+                explanation: "Inversnya adalah $f^{-1}(x) = \\frac{-2x}{x - 1}$. Masukkan $x = -1$: $f^{-1}(-1) = \\frac{-2(-1)}{-1-1} = \\frac{2}{-2} = -1$.",
+                hint: "Tentukan dahulu rumus invers $f^{-1}(x)$ menggunakan rumus cepat pecahan rasional. Setelah itu, gantilah variabel $x$ dengan angka $-1$."
+            },
+            {
+                type: "multiple",
+                q: "Pilihlah <strong>tiga</strong> dari fungsi pecahan berikut yang memiliki asimtot tegak pada invers fungsinya di titik $x = 3$! (Penyebut invers bernilai nol saat dimasukkan angka 3)",
+                options: [
+                    "$f(x) = \\frac{3x + 1}{x - 2}$ (Inversnya berpenyebut $x - 3$)",
+                    "$f(x) = \\frac{3x - 5}{2x + 4}$ (Inversnya memiliki asimtot di $x = 1.5$)",
+                    "$f(x) = \\frac{6x + 2}{2x - 5}$ (Inversnya berpenyebut $2x - 6$)",
+                    "$f(x) = \\frac{9x}{3x + 1}$ (Inversnya berpenyebut $3x - 9$)",
+                    "$f(x) = \\frac{x}{x - 3}$"
+                ],
+                answer: [0, 2, 3],
+                explanation: "Berdasarkan rumus cepat invers rasional, penyebut inversnya adalah $cx - a$. Kita cari yang $cx - a = 0$ bernilai 3 saat diselesaikan: <br>1. $f(x) = \\frac{3x+1}{x-2} \\rightarrow$ invers penyebutnya $x-3$. <br>2. $\\frac{6x+2}{2x-5} \\rightarrow$ invers penyebutnya $2x-6$ (Nol saat $x=3$). <br>3. $\\frac{9x}{3x+1} \\rightarrow$ invers penyebutnya $3x-9$ (Nol saat $x=3$).",
+                hint: "Jika fungsi asal adalah $f(x) = \\frac{ax+b}{cx+d}$, maka penyebut dari fungsi inversnya adalah $cx - a$. Carilah pilihan yang nilai $(cx - a)$ nya sama dengan $0$ saat $x = 3$."
+            },
+            {
+                type: "boolean",
+                q: "Invers dari fungsi $f(x) = 10 - x$ adalah fungsi $f^{-1}(x) = 10 - x$ itu sendiri.",
+                options: ["Benar", "Salah"],
+                answer: 0,
+                explanation: "Benar. Jika $y = 10 - x$, maka $x = 10 - y$. Secara otomatis, rumus inversnya persis sama dengan fungsi awal.",
+                hint: "Coba selesaikan persamaan aljabar berikut untuk variabel $x$: $y = 10 - x$."
+            },
+            {
+                type: "single",
+                q: "Diberikan $f(x) = \\sqrt{3x + 9}$. Jika domain fungsi asli dibatasi agar terdefinisi pada bilangan real, nilai dari $f^{-1}(6)$ adalah...",
+                options: ["$9$", "$27$", "$3$", "$0$", "$15$"],
+                answer: 0,
+                explanation: "Cari inversnya: $y = \\sqrt{3x+9} \\rightarrow y^{2} = 3x + 9 \\rightarrow 3x = y^{2} - 9 \\rightarrow x = \\frac{y^{2}-9}{3}$. <br>Maka $f^{-1}(6) = \\frac{6^{2}-9}{3} = \\frac{36-9}{3} = \\frac{27}{3} = 9$.",
+                hint: "Ubah persamaan $y = \\sqrt{3x+9}$ dengan mengkuadratkan kedua ruas untuk mengisolasi variabel $x$. Setelah rumus invers didapatkan, substitusikan $x=6$."
+            }
+        ],
+        3: [ // ZONA 3: PUNCAK APLIKASI - 10 SOAL (Tampil 5 acak)
+            {
+                type: "single",
+                q: "Suhu dalam derajat Fahrenheit ($F$) dikonversi dari Celsius ($C$) menggunakan rumus $F = \\frac{9}{5}C + 32$. Temukan rumus invers untuk menghitung $C$ jika diketahui $F$!",
+                options: [
+                    "$C = \\frac{5}{9}(F - 32)$",
+                    "$C = \\frac{5}{9}F - 32$",
+                    "$C = \\frac{9}{5}(F + 32)$",
+                    "$C = 5F - 160$",
+                    "$C = \\frac{5F - 32}{9}$"
+                ],
+                answer: 0,
+                explanation: "Alur isolasi variabel $C$: <br>1. $F - 32 = \\frac{9}{5}C$ <br>2. Kalikan kedua sisi dengan $\\frac{5}{9}$: <br>$C = \\frac{5}{9}(F - 32)$.",
+                hint: "Gunakan manipulasi aljabar untuk menyendirikan variabel $C$ di ruas sebelah kanan. Kurangi kedua ruas dengan $32$ terlebih dahulu."
+            },
+            {
+                type: "boolean",
+                q: "Sebuah toko pakaian memberikan diskon 20% yang dirumuskan sebagai biaya setelah diskon $f(x) = 0.8x$ (di mana $x$ harga asli). Fungsi inversnya $f^{-1}(x) = 1.25x$ digunakan untuk mencari harga asli pakaian jika diketahui harga setelah diskon.",
+                options: ["Benar", "Salah"],
+                answer: 0,
+                explanation: "Benar. Untuk mencari harga asli, kita balik fungsinya: $y = 0.8x \\rightarrow x = \\frac{y}{0.8} = 1.25y$. Maka $f^{-1}(x) = 1.25x$.",
+                hint: "Ingat bahwa nilai $0.8$ setara dengan pecahan $\\frac{4}{5}$. Berapakah nilai kebalikan dari pecahan $\\frac{4}{5}$?"
+            },
+            {
+                type: "multiple",
+                q: "Manakah <strong>tiga</strong> skenario berikut yang memanfaatkan prinsip fungsi invers secara langsung dalam aplikasinya?",
+                options: [
+                    "Menghitung jumlah produk yang harus dijual berdasarkan target laba bersih yang diinginkan.",
+                    "Menghitung berat badan ideal seseorang berdasarkan tinggi badannya (rumus Broca invers).",
+                    "Mengonversi nilai tukar mata uang asing kembali ke mata uang lokal asal.",
+                    "Menghitung luas daerah di bawah kurva parabola.",
+                    "Menentukan grafik pertumbuhan bakteri secara eksponensial tanpa batas."
+                ],
+                answer: [0, 1, 2],
+                explanation: "Mencari input dari target output (jumlah produk dari laba, tinggi badan dari berat ideal, uang asal dari konversi asing) adalah penerapan nyata pencarian nilai variabel bebas menggunakan invers fungsi.",
+                hint: "Pikirkan skenario-skenario yang tujuannya adalah mencari nilai 'input asal' (mula-mula) berdasarkan target 'output akhir' yang telah ditentukan atau diketahui terlebih dahulu."
+            },
+            {
+                type: "single",
+                q: "Biaya pembuatan seragam sekolah di sebuah konveksi mengikuti fungsi biaya $B(x) = 80.000x + 150.000$ (dalam Rupiah) dengan $x$ adalah jumlah seragam. Jika sebuah sekolah memiliki anggaran Rp 12.150.000, tentukan rumus invers dan hitung berapa banyak seragam yang dapat diproduksi!",
+                options: [
+                    "150 seragam",
+                    "120 seragam",
+                    "100 seragam",
+                    "160 seragam",
+                    "140 seragam"
+                ],
+                answer: 0,
+                explanation: "Rumus invers jumlah baju terhadap biaya B adalah $x = \\frac{B - 150.000}{80.000}$. <br>Substitusi B = 12.150.000: <br>$x = \\frac{12.150.000 - 150.000}{80.000} = \\frac{12.000.000}{80.000} = 150$ seragam.",
+                hint: "Buat persamaan $B = 80.000x + 150.000$. Baliklah persamaan tersebut untuk mencari variabel $x$. Terakhir, gantilah variabel $B$ dengan anggaran Rp 12.150.000."
+            },
+            {
+                type: "single",
+                q: "Sebuah taksi online menetapkan tarif dasar Rp 10.000 dan biaya per kilometer Rp 4.500. Jika total ongkos perjalanan seorang penumpang adalah Rp 55.000, berapa kilometer jarak yang telah ditempuh? (Gunakan invers fungsi tarif $T(x) = 4.500x + 10.000$)",
+                options: [
+                    "10 km",
+                    "8 km",
+                    "12 km",
+                    "9 km",
+                    "11 km"
+                ],
+                answer: 0,
+                explanation: "Invers fungsi tarif untuk mencari jarak $x$ adalah $x = \\frac{T - 10.000}{4.500}$. <br>Masukkan tarif T = 55.000: <br>$x = \\frac{55.000 - 10.000}{4.500} = \\frac{45.000}{4.500} = 10$ km.",
+                hint: "Ubah persamaan tarif menjadi $T = 4.500x + 10.000$. Selesaikan persamaan ini untuk mencari jarak $x$. Substitusikan nilai $T = 55.000$."
+            },
+            {
+                type: "boolean",
+                q: "Suatu populasi kelinci berkembang biak menurut fungsi waktu $P(t) = 3t + 20$ (t dalam bulan). Untuk mencari berapa bulan waktu yang dibutuhkan agar jumlah kelinci mencapai target tertentu, kita dapat menggunakan fungsi invers $t(P) = \\frac{P - 20}{3}$.",
+                options: ["Benar", "Salah"],
+                answer: 0,
+                explanation: "Benar. Dengan membalik persamaan $P = 3t + 20$ menjadi $3t = P - 20 \\rightarrow t = \\frac{P-20}{3}$, kita mendapatkan fungsi waktu t sebagai fungsi dari populasi P.",
+                hint: "Selesaikan persamaan aljabar berikut untuk menyatakan variabel waktu ($t$) sebagai subjek utama: $P = 3t + 20$."
+            },
+            {
+                type: "single",
+                q: "Kecepatan mobil balap saat melakukan pengereman darurat dinyatakan dengan fungsi $v(t) = \\sqrt{144 - 16t}$ (dalam m/s) dengan t adalah waktu dalam detik. Kapan mobil tersebut benar-benar berhenti ($v = 0$ m/s)? Selesaikan dengan mencari invers fungsi waktu t terhadap v!",
+                options: [
+                    "9 detik",
+                    "12 detik",
+                    "6 detik",
+                    "8 detik",
+                    "10 detik"
+                ],
+                answer: 0,
+                explanation: "Langkah inversi: <br>1. $v = \\sqrt{144 - 16t}$ <br>2. $v^{2} = 144 - 16t$ <br>3. $16t = 144 - v^{2} \\rightarrow t = \\frac{144 - v^{2}}{16}$. <br>Saat mobil berhenti ($v=0$): <br> $t = \\frac{144}{16} = 9$ detik.",
+                hint: "Carilah invers dari persamaan akar kecepatan tersebut untuk mendapatkan rumus waktu $t$. Setelah itu, masukkan nilai kecepatan $v = 0$ m/s."
+            },
+            {
+                type: "single",
+                q: "Seorang manajer pemasaran menghitung laba bersih bulanan ($L$) dalam jutaan rupiah dari jumlah produk yang terjual ($x$) dengan rumus $L(x) = \\frac{12x - 30}{x + 5}$. Jika ingin meraup laba Rp 9 juta, berapa produk yang harus terjual?",
+                options: [
+                    "25 produk",
+                    "15 produk",
+                    "20 produk",
+                    "30 produk",
+                    "35 produk"
+                ],
+                answer: 0,
+                explanation: "Cari invers fungsi laba terlebih dahulu: $x = L^{-1}(L) = \\frac{-5L - 30}{L - 12} = \\frac{5L + 30}{12 - L}$. <br>Masukkan target laba L = 9: <br>$x = \\frac{5(9) + 30}{12 - 9} = \\frac{45 + 30}{3} = \\frac{75}{3} = 25$ produk.",
+                hint: "Inverskan fungsi rasional pecahan tersebut untuk mencari rumus hubungan $x$ terhadap $L$. Kemudian gantilah nilai $L$ pada rumus baru tersebut dengan angka $9$."
+            },
+            {
+                type: "multiple",
+                q: "Pilihlah <strong>tiga</strong> asersi berikut yang merepresentasikan kegunaan utama invers fungsi dalam analisis data keuangan sekolah!",
+                options: [
+                    "Mencari jumlah kuota siswa baru agar operasional sekolah mencapai titik impas (break-even point).",
+                    "Menghitung tarif SPP bulanan per siswa jika total kebutuhan anggaran belanja sekolah sudah ditentukan terlebih dahulu.",
+                    "Memperkirakan sisa tahun cicilan gedung dari jumlah total angsuran yang telah terbayar.",
+                    "Menghitung grafik rata-rata nilai rapor kelulusan tahunan seluruh siswa.",
+                    "Menyusun struktur kepengurusan organisasi OSIS secara acak."
+                ],
+                answer: [0, 1, 2],
+                explanation: "Menemukan jumlah kuota (input) dari target impas (output); menentukan tarif per siswa (input) dari anggaran (output); dan memperkirakan sisa tahun (input) dari angsuran (output) semuanya merupakan model aplikasi pencarian variabel bebas menggunakan teknik invers fungsi.",
+                hint: "Ingat kembali ciri penerapan invers: Kita diberi target akhir (laba impas, total kebutuhan anggaran, sisa target pelunasan) dan kita dituntut mencari input mulanya."
+            },
+            {
+                type: "boolean",
+                q: "Hubungan tinggi badan seseorang terhadap ukuran panjang tulang humerus (lengan atas) dinyatakan dengan fungsi $T(h) = 3h + 70$. Tim forensik kepolisian TIDAK DAPAT menggunakan fungsi invers untuk menebak panjang tulang humerus korban jika tinggi badannya diketahui.",
+                options: ["Benar", "Salah"],
+                answer: 1,
+                explanation: "Salah. Tim forensik justru sangat bisa menggunakan fungsi invers $h = \\frac{T - 70}{3}$ untuk mengestimasi ukuran panjang tulang humerus berdasarkan tinggi tubuh korban yang terukur.",
+                hint: "Tinjau kembali apakah persamaan tinggi badan $T = 3h + 70$ secara aljabar dapat dibalik (invers) menjadi persamaan panjang tulang $h = ...$."
+            }
+        ]
+    };
+
+    // --- STATE MANAGEMENT ---
+    let currentUnlockedZone = 1; 
+    let activeZone = 1;
+    let currentQuestionIndex = 0;
+    let selectedActiveQuestions = []; // Berisi kumpulan soal acak yang terpilih untuk zona berjalan
+    let userSelections = []; // Menyimpan indeks opsi yang dipilih siswa pada soal aktif
+
+    // --- AUDIO SYSTEM (Web Audio API) ---
+    let audioCtx = null;
+    let isMuted = false;
+    let bgmInterval = null;
+    let bgmStep = 0;
+
+    // Nada arpeggio petualangan pentatonis (A Minor Pentatonic yang bernuansa magis dan aman bagi telinga)
+    const bgmNotes = [220.00, 261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 659.25];
+    const bgmSequence = [0, 2, 4, 3, 5, 4, 2, 1, 0, 3, 2, 4, 5, 7, 6, -1]; // -1 adalah jeda (rest)
+
+    function initAudio() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+    }
+
+    function toggleMuteState() {
+        initAudio();
+        isMuted = !isMuted;
+        const btn = document.getElementById('toggle-audio');
+        if (isMuted) {
+            btn.innerText = '🔇';
+            btn.style.borderColor = 'var(--danger)';
+            stopBGM();
+        } else {
+            btn.innerText = '🔊';
+            btn.style.borderColor = 'var(--primary)';
+            startBGM();
+        }
+    }
+
+    function playClickSound() {
+        if (!audioCtx) initAudio();
+        if (isMuted) return;
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        // Suara klik ringan berdurasi sangat singkat
+        osc.frequency.setValueAtTime(600, now);
+        osc.frequency.exponentialRampToValueAtTime(150, now + 0.08);
+
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+
+        osc.start(now);
+        osc.stop(now + 0.08);
+    }
+
+    function playCorrectSound() {
+        if (!audioCtx) initAudio();
+        if (isMuted) return;
+
+        const now = audioCtx.currentTime;
+        // Akor Mayor Arpeggio Naik: C5 (523Hz) -> E5 (659Hz) -> G5 (783Hz) -> C6 (1046Hz)
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        
+        notes.forEach((freq, index) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc.type = 'triangle'; // Suara lembut mirip gamelan/flute
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            const noteStart = now + (index * 0.08);
+            osc.frequency.setValueAtTime(freq, noteStart);
+            
+            gain.gain.setValueAtTime(0, noteStart);
+            gain.gain.linearRampToValueAtTime(0.15, noteStart + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, noteStart + 0.25);
+
+            osc.start(noteStart);
+            osc.stop(noteStart + 0.25);
+        });
+    }
+
+    function playWrongSound() {
+        if (!audioCtx) initAudio();
+        if (isMuted) return;
+
+        const now = audioCtx.currentTime;
+        // Paduan dua nada disonans rendah yang menurun dramatis
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc1.type = 'sawtooth';
+        osc2.type = 'triangle';
+
+        osc1.connect(gain);
+        osc2.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc1.frequency.setValueAtTime(140, now);
+        osc1.frequency.linearRampToValueAtTime(60, now + 0.45);
+
+        osc2.frequency.setValueAtTime(137, now); // Sedikit bergeser dari osc1 agar terdengar disonan/sumbang
+        osc2.frequency.linearRampToValueAtTime(57, now + 0.45);
+
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + 0.45);
+        osc2.stop(now + 0.45);
+    }
+
+    function playZoneCompleteSound() {
+        if (!audioCtx) initAudio();
+        if (isMuted) return;
+
+        const now = audioCtx.currentTime;
+        // Melodi Fanfare perayaan (C5, E5, G5, lalu C6 ditahan panjang)
+        const notes = [523.25, 659.25, 783.99, 1046.50]; 
+        const times = [0, 0.15, 0.3, 0.5];
+        const durations = [0.15, 0.15, 0.2, 1.2];
+
+        notes.forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'square'; // Terdengar seperti suara 8-bit ceria
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            const t = now + times[i];
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0, t);
+            gain.gain.linearRampToValueAtTime(0.12, t + 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + durations[i]);
+            
+            osc.start(t);
+            osc.stop(t + durations[i]);
+        });
+    }
+
+    function playVictorySound() {
+        if (!audioCtx) initAudio();
+        if (isMuted) return;
+
+        const now = audioCtx.currentTime;
+        // Fanfare epik kemenangan panjang
+        const notes = [392.00, 523.25, 659.25, 783.99, 1046.50]; // G4, C5, E5, G5, C6
+        const times = [0, 0.2, 0.4, 0.6, 0.8];
+        const durations = [0.2, 0.2, 0.2, 0.2, 2.5];
+
+        notes.forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'square';
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            const t = now + times[i];
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0, t);
+            gain.gain.linearRampToValueAtTime(0.15, t + 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + durations[i]);
+            
+            osc.start(t);
+            osc.stop(t + durations[i]);
+        });
+
+        // Menambahkan akor (chord) megah di akhir nada
+        const chord = [523.25, 659.25, 783.99]; // Akor C Major
+        chord.forEach(freq => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            const t = now + 0.8; // Dimulai bersamaan dengan nada tertinggi terakhir
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0, t);
+            gain.gain.linearRampToValueAtTime(0.1, t + 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 2.5);
+            
+            osc.start(t);
+            osc.stop(t + 2.5);
+        });
+    }
+
+    function startBGM() {
+        if (!audioCtx) initAudio();
+        if (isMuted) return;
+        if (bgmInterval) return; // BGM sudah menyala
+
+        bgmStep = 0;
+        bgmInterval = setInterval(() => {
+            if (isMuted) return;
+            const noteIdx = bgmSequence[bgmStep % bgmSequence.length];
+            if (noteIdx !== -1) {
+                const freq = bgmNotes[noteIdx];
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = 'sine'; // Suara ambient sinus yang sejuk
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                
+                // Set volume sangat pelan agar tidak mengganggu fokus belajar
+                gain.gain.setValueAtTime(0, audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.03, audioCtx.currentTime + 0.05);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.45);
+
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.5);
+            }
+            bgmStep++;
+        }, 280); // Mengatur tempo ketukan melodi latar
+    }
+
+    function stopBGM() {
+        if (bgmInterval) {
+            clearInterval(bgmInterval);
+            bgmInterval = null;
+        }
+    }
+
+    // --- UTILITIES ---
+
+    // Mengacak array (Fisher-Yates Shuffle)
+    function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    // Trigger render khusus untuk konten dinamis yang baru dibuat
+    function triggerMathRefresh() {
+        if (typeof renderMathInElement !== 'undefined') {
+            const qEl = document.getElementById('question-text');
+            const oEl = document.getElementById('options-container');
+            if (qEl) renderMathInElement(qEl, { delimiters: [{left: '$', right: '$', display: false}, {left: '$$', right: '$$', display: true}], throwOnError: false });
+            if (oEl) renderMathInElement(oEl, { delimiters: [{left: '$', right: '$', display: false}, {left: '$$', right: '$$', display: true}], throwOnError: false });
+        } else {
+            // Fallback sederhana jika dimainkan secara offline dan KaTeX gagal dimuat
+            const mathElements = document.querySelectorAll('.question-text, .option-text-val');
+            mathElements.forEach(el => {
+                let html = el.innerHTML;
+                html = html.replace(/\$([^\$]+)\$/g, '<span class="math-fallback">$1</span>');
+                el.innerHTML = html;
+            });
+        }
+    }
+
+    // --- FUNGSI ALUR PERMAINAN ---
+
+    function showScreen(screenId) {
+        playClickSound();
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+        if (screenId === 'map-screen') {
+            updateMapVisuals();
+            drawMapLines();
+        }
+    }
+
+    function startGame() {
+        initAudio();
+        startBGM(); // Mulai memutar musik petualangan
+        showScreen('map-screen');
+    }
+
+    function resetGame() {
+        playClickSound();
+        currentUnlockedZone = 1;
+        activeZone = 1;
+        currentQuestionIndex = 0;
+        showScreen('start-screen');
+    }
+
+    function enterZone(zoneId) {
+        if (zoneId > currentUnlockedZone) {
+            playWrongSound(); // Suara gagal masuk zona terkunci
+            alert("Zona ini masih terkunci! Selesaikan zona sebelumnya terlebih dahulu.");
+            return;
+        }
+        playClickSound();
+        activeZone = zoneId;
+        currentQuestionIndex = 0;
+        
+        // Mempersiapkan dan mengacak soal dari bank soal berdasarkan zona berjalan
+        let totalToShow = 10; // Zona 1: 10 soal
+        if (zoneId === 2) totalToShow = 7; // Zona 2: 7 soal
+        if (zoneId === 3) totalToShow = 5; // Zona 3: 5 soal
+
+        // Salin dalam array baru, acak bank soalnya, dan potong sebanyak yang diinginkan
+        const rawList = [...questionBank[zoneId]];
+        const shuffledList = shuffle(rawList);
+        selectedActiveQuestions = shuffledList.slice(0, totalToShow);
+
+        loadQuestion();
+        showScreen('quiz-screen');
+    }
+
+    function loadQuestion() {
+        const questionData = selectedActiveQuestions[currentQuestionIndex];
+        userSelections = []; // Reset pilihan jawaban siswa
+        
+        // Atur Informasi Status Bar
+        let zoneLabel = "Zona 1: Pantai Konsep";
+        if (activeZone === 2) zoneLabel = "Zona 2: Hutan Invers";
+        if (activeZone === 3) zoneLabel = "Zona 3: Puncak Aplikasi";
+
+        document.getElementById('quiz-zone-title').innerHTML = `<strong>${zoneLabel}</strong>`;
+        document.getElementById('quiz-progress').innerHTML = `Soal: <strong>${currentQuestionIndex + 1}/${selectedActiveQuestions.length}</strong>`;
+        
+        // Atur Badge Tipe Soal
+        const badge = document.getElementById('question-badge');
+        if (questionData.type === "single") {
+            badge.innerText = "Pilihan Ganda (Pilih 1 Jawaban)";
+            badge.className = "question-badge";
+        } else if (questionData.type === "boolean") {
+            badge.innerText = "Benar atau Salah (Pilih 1)";
+            badge.className = "question-badge text-warning";
+        } else if (questionData.type === "multiple") {
+            badge.innerText = "Pilihan Ganda Kompleks (Pilih Tepat 3 Jawaban)";
+            badge.className = "question-badge text-success";
+        }
+
+        // Teks Pertanyaan
+        document.getElementById('question-text').innerHTML = questionData.q;
+        
+        // Mempersiapkan Opsi Jawaban (Diacak posisinya jika PG / PGK)
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+        
+        // Buat objek opsi yang melacak indeks aslinya
+        let mappedOptions = questionData.options.map((opt, idx) => ({
+            text: opt,
+            originalIndex: idx
+        }));
+
+        // Acak opsi hanya untuk tipe single dan multiple (Benar/Salah biarkan urut)
+        if (questionData.type !== "boolean") {
+            mappedOptions = shuffle(mappedOptions);
+        }
+
+        // Render Opsi Ke Layar
+        mappedOptions.forEach((opt) => {
+            const div = document.createElement('div');
+            div.className = 'option-item';
+            if (questionData.type === "multiple") {
+                div.classList.add('multiple-select');
+            }
+
+            div.innerHTML = `
+                <div class="selector-indicator"></div>
+                <div class="option-text-val">${opt.text}</div>
+            `;
+
+            div.onclick = () => selectOption(opt.originalIndex, div);
+            container.appendChild(div);
+        });
+
+        // Nonaktifkan tombol kirim di awal pemuatan soal baru
+        document.getElementById('submit-answer-btn').disabled = true;
+
+        // Render ulang simbol matematika di pertanyaan & opsi yang baru dimuat
+        triggerMathRefresh();
+    }
+
+    function selectOption(originalIndex, element) {
+        playClickSound();
+        const questionData = selectedActiveQuestions[currentQuestionIndex];
+
+        if (questionData.type === "single" || questionData.type === "boolean") {
+            userSelections = [originalIndex];
+            
+            const parent = document.getElementById('options-container');
+            parent.querySelectorAll('.option-item').forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
+
+            document.getElementById('submit-answer-btn').disabled = false;
+        } else if (questionData.type === "multiple") {
+            const idxInSelection = userSelections.indexOf(originalIndex);
+            if (idxInSelection > -1) {
+                userSelections.splice(idxInSelection, 1);
+                element.classList.remove('selected');
+            } else {
+                if (userSelections.length < 3) {
+                    userSelections.push(originalIndex);
+                    element.classList.add('selected');
+                } else {
+                    playWrongSound();
+                    alert("Untuk tipe soal ini, pilih tepat 3 jawaban yang menurutmu benar!");
+                }
+            }
+
+            // Aktifkan tombol kirim hanya jika siswa memilih tepat 3 jawaban
+            if (userSelections.length === 3) {
+                document.getElementById('submit-answer-btn').disabled = false;
+            } else {
+                document.getElementById('submit-answer-btn').disabled = true;
+            }
+        }
+    }
+
+    function submitAnswer() {
+        const questionData = selectedActiveQuestions[currentQuestionIndex];
+        let isCorrect = false;
+
+        if (questionData.type === "single" || questionData.type === "boolean") {
+            isCorrect = (userSelections[0] === questionData.answer);
+        } else if (questionData.type === "multiple") {
+            const correctAnswers = questionData.answer;
+            isCorrect = userSelections.every(val => correctAnswers.includes(val)) && userSelections.length === correctAnswers.length;
+        }
+
+        // Kunci tombol opsi agar tidak bisa diubah setelah kirim jawaban
+        const optionsList = document.getElementById('options-container').querySelectorAll('.option-item');
+        optionsList.forEach(el => el.style.pointerEvents = 'none');
+        document.getElementById('submit-answer-btn').disabled = true;
+
+        // Tampilkan Modal Feedback
+        const modal = document.getElementById('feedback-modal');
+        const modalIcon = document.getElementById('modal-icon');
+        const modalTitle = document.getElementById('modal-title');
+        const modalDesc = document.getElementById('modal-desc');
+        const modalBtn = document.getElementById('modal-btn');
+
+        if (isCorrect) {
+            playCorrectSound(); // Efek suara benar
+            modalIcon.innerHTML = '🎉';
+            modalTitle.innerHTML = 'Jawabanmu Tepat!';
+            modalTitle.style.color = 'var(--success)';
+            modalDesc.innerHTML = `<strong>Pembahasan Soal:</strong><br><br>${questionData.explanation}`;
+            modalBtn.className = 'btn btn-success';
+            modalBtn.innerHTML = 'Lanjutkan Petualangan';
+            modalBtn.onclick = () => {
+                playClickSound();
+                modal.classList.remove('active');
+                nextQuestion();
+            };
+        } else {
+            playWrongSound(); // Efek suara salah
+            // Tentukan nama zona aktif untuk pesan penjelas
+            let zoneName = "Pantai Konsep";
+            if (activeZone === 2) zoneName = "Hutan Invers";
+            if (activeZone === 3) zoneName = "Puncak Aplikasi";
+
+            // EKSPEDISI GAGAL: Siswa salah menjawab soal. Tampilkan HINT (Petunjuk) materi saja.
+            modalIcon.innerHTML = '💥';
+            modalTitle.innerHTML = 'Ekspedisi Gagal!';
+            modalTitle.style.color = 'var(--danger)';
+            modalDesc.innerHTML = `
+                <p class="text-danger" style="font-weight: bold; margin-bottom: 10px;">Aduh! Jawaban kamu kurang tepat.</p>
+                <p style="margin-bottom: 15px;">Karena kompas petualanganmu menjadi tidak akurat akibat kesalahan arah kalkulasi, kamu harus <strong>mengulang kembali perjalanan dari awal ${zoneName}</strong>.</p>
+                <hr style="border: 0; border-top: 1px solid #3c3c54; margin-bottom: 15px;">
+                <p style="font-weight: bold; color: var(--warning); margin-bottom: 5px;">💡 Petunjuk Materi (Hint):</p>
+                <p style="font-style: italic; color: #e2e2e9;">"${questionData.hint}"</p>
+            `;
+            modalBtn.className = 'btn btn-danger';
+            modalBtn.innerHTML = `Ulangi ${zoneName}`;
+            modalBtn.onclick = () => {
+                playClickSound();
+                modal.classList.remove('active');
+                failAndResetCurrentZone();
+            };
+        }
+
+        modal.classList.add('active');
+        
+        // Render simbol matematika di dalam modal dialog
+        if (typeof renderMathInElement !== 'undefined') {
+            renderMathInElement(modalDesc, { delimiters: [{left: '$', right: '$', display: false}], throwOnError: false });
+        }
+    }
+
+    // Fungsi jika ekspedisi gagal (Mengulang di zona yang aktif saja)
+    function failAndResetCurrentZone() {
+        // Reset indeks soal ke 0
+        currentQuestionIndex = 0;
+        
+        // Muat ulang zona yang sedang aktif (ini akan mengacak rute soal baru secara otomatis)
+        enterZone(activeZone);
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < selectedActiveQuestions.length) {
+            loadQuestion();
+        } else {
+            // Semua pertanyaan di zona aktif selesai dijawab dengan benar
+            if (activeZone === 3) {
+                playVictorySound(); // Mainkan musik kemenangan epik
+                showScreen('victory-screen');
+            } else {
+                if (currentUnlockedZone === activeZone) {
+                    currentUnlockedZone++;
+                }
+                
+                let completedTitle = "";
+                let completedDesc = "";
+
+                if (activeZone === 1) {
+                    completedTitle = "Pantai Konsep Selesai!";
+                    completedDesc = "<strong>Hebat!</strong> Kamu telah memahami fondasi dasar dengan sangat baik. Kamu kini tahu bahwa fungsi invers adalah proses memetakan kembali sebuah hasil ke nilai asalnya, dan paham syarat mutlak (bijektif) suatu fungsi agar bisa dibalik.";
+                } else if (activeZone === 2) {
+                    completedTitle = "Hutan Invers Selesai!";
+                    completedDesc = "<strong>Luar biasa!</strong> Rintangan aljabar telah berhasil kamu taklukkan. Kamu kini mahir merumuskan dan memanipulasi invers dari berbagai bentuk fungsi, mulai dari linier, pecahan rasional, hingga bentuk akar.";
+                }
+                
+                document.getElementById('complete-zone-title').innerText = completedTitle;
+                document.getElementById('complete-zone-desc').innerHTML = completedDesc;
+
+                playZoneCompleteSound(); // Mainkan musik perayaan panjang
+                updateMapVisuals();
+                showScreen('zone-complete-screen');
+            }
+        }
+    }
+
+    function returnToMapAfterWin() {
+        showScreen('map-screen');
+    }
+
+    function confirmExit() {
+        playClickSound();
+        if (confirm("Apakah kamu yakin ingin keluar dan kembali ke peta? Seluruh progres zona berjalan akan hilang.")) {
+            showScreen('map-screen');
+        }
+    }
+
+    // --- MAP DRAWING UTILITIES ---
+    function updateMapVisuals() {
+        for (let i = 1; i <= 3; i++) {
+            const node = document.getElementById(`node-${i}`);
+            node.className = 'level-node'; // Reset
+            
+            let emoji = "🏖️";
+            let label = "Pantai Konsep";
+            if (i === 2) { emoji = "🌲"; label = "Hutan Invers"; }
+            if (i === 3) { emoji = "⛰️"; label = "Puncak Aplikasi"; }
+
+            if (i < currentUnlockedZone) {
+                node.classList.add('completed');
+                node.innerHTML = `<div>👑</div><span>Selesai</span>`;
+            } else if (i === currentUnlockedZone) {
+                node.classList.add('unlocked');
+                node.innerHTML = `<div>${emoji}</div><span>${label}</span>`;
+            } else {
+                node.classList.add('locked');
+                node.innerHTML = `<div>🔒</div><span>Terkunci</span>`;
+            }
+        }
+    }
+
+    function drawMapLines() {
+        function drawLine(lineId, node1Id, node2Id, isActive) {
+            const n1 = document.getElementById(node1Id);
+            const n2 = document.getElementById(node2Id);
+            const line = document.getElementById(lineId);
+            
+            const container = document.getElementById('map-container');
+            const cRect = container.getBoundingClientRect();
+            const r1 = n1.getBoundingClientRect();
+            const r2 = n2.getBoundingClientRect();
+
+            const x1 = r1.left - cRect.left + (r1.width / 2);
+            const y1 = r1.top - cRect.top + (r1.height / 2);
+            const x2 = r2.left - cRect.left + (r2.width / 2);
+            const y2 = r2.top - cRect.top + (r2.height / 2);
+
+            const length = Math.sqrt(Math.pow((x2-x1), 2) + Math.pow((y2-y1), 2));
+            const angle = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+
+            line.style.width = `${length}px`;
+            line.style.left = `${x1}px`;
+            line.style.top = `${y1}px`;
+            line.style.transform = `rotate(${angle}deg)`;
+            
+            if(isActive) {
+                line.classList.add('active');
+            } else {
+                line.classList.remove('active');
+            }
+        }
+
+        setTimeout(() => {
+            drawLine('line-1-2', 'node-1', 'node-2', currentUnlockedZone > 1);
+            drawLine('line-2-3', 'node-2', 'node-3', currentUnlockedZone > 3 || currentUnlockedZone === 3);
+        }, 150);
+    }
+
+    window.addEventListener('resize', () => {
+        if(document.getElementById('map-screen').classList.contains('active')){
+            drawMapLines();
+        }
+    });
+
+</script>
+
+</body>
+</html>
